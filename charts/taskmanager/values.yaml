@@ -1,0 +1,59 @@
+replicaCount: 2
+
+image:
+  repository: taskmanager-app
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8082
+  targetPort: 8082
+
+database:
+  host: taskmanager-postgres
+  port: 5432
+  name: taskmanager
+  existingSecret: staging-postgres-secret
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 80
+
+startupProbe:
+  httpGet:
+    path: /actuator/health
+    port: 8082
+  failureThreshold: 30
+  periodSeconds: 10
+livenessProbe:
+  httpGet:
+    path: /actuator/health
+    port: 8082
+
+readinessProbe:
+  httpGet:
+    path: /actuator/health
+    port: 8082
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+ingress:
+  enabled: false
+
+httpRoute:
+  enabled: false
