@@ -3,13 +3,22 @@ kind: Pod
 metadata:
   name: "{{ include "taskmanager.fullname" . }}-test-connection"
   labels:
-    {{- include "taskmanager.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+    app.kubernetes.io/managed-by: Helm
   annotations:
     "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 spec:
   containers:
     - name: wget
       image: busybox
       command: ['wget']
       args: ['{{ include "taskmanager.fullname" . }}:{{ .Values.service.port }}/actuator/health']
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
   restartPolicy: Never
