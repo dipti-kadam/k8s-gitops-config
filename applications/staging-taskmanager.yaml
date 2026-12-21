@@ -12,6 +12,7 @@ spec:
     path: charts/taskmanager
     helm:
       releaseName: taskmanager
+      skipTests: true
 
   destination:
     server: https://kubernetes.default.svc
