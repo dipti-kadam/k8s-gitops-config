@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: staging-taskmanager
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/dipti-kadam/k8s-gitops-config.git
+    targetRevision: main
+    path: charts/taskmanager
+    helm:
+      releaseName: taskmanager
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - ServerSideApply=true
